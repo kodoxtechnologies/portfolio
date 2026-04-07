@@ -164,6 +164,12 @@
   gap: 24px;
 }
 
+.services-grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 900px;
+  margin: 0 auto;
+}
+
 .service-card {
   padding: 36px 28px;
   opacity: 0;
@@ -279,16 +285,14 @@
 .about-logo-big {
   width: 56px;
   height: 56px;
-  background: var(--gradient-main);
+  background: #0a0a0f;
+  border: 1px solid rgba(108, 99, 255, 0.4);
   border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-display);
-  font-size: 1.8rem;
-  font-weight: 900;
-  color: white;
-  box-shadow: 0 8px 32px rgba(108,99,255,0.5);
+  padding: 4px;
+  box-shadow: 0 8px 32px rgba(108,99,255,0.35);
 }
 
 .about-center-card span {

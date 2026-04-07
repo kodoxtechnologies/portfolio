@@ -48,10 +48,14 @@ const AdminDashboard = () => {
   const { admin, logout } = useAuth();
   const navigate = useNavigate();
   const [enquiries, setEnquiries] = useState([]);
+  const [projects, setProjects] = useState([]);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeView, setActiveView] = useState('overview');
   const [selectedEnquiry, setSelectedEnquiry] = useState(null);
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [projectImage, setProjectImage] = useState(null);
+  const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterService, setFilterService] = useState('all');
   const [refreshing, setRefreshing] = useState(false);
@@ -60,12 +64,14 @@ const AdminDashboard = () => {
     if (!silent) setLoading(true);
     else setRefreshing(true);
     try {
-      const [enqRes, statsRes] = await Promise.all([
+      const [enqRes, statsRes, projRes] = await Promise.all([
         api.get('/enquiries'),
         api.get('/enquiries/stats'),
+        api.get('/projects'),
       ]);
       setEnquiries(enqRes.data);
       setStats(statsRes.data);
+      setProjects(projRes.data);
     } catch (err) {
       console.error('Failed to fetch data:', err);
     } finally {
@@ -87,12 +93,41 @@ const AdminDashboard = () => {
   };
 
   const deleteEnquiry = async (id) => {
-    if (!confirm('Delete this enquiry?')) return;
+    try {
+      if (window.confirm && !window.confirm('Delete this enquiry?')) return;
+    } catch { /* ignore if confirm not supported */ }
     try {
       await api.delete(`/enquiries/${id}`);
       setEnquiries(prev => prev.filter(e => e._id !== id));
       if (selectedEnquiry?._id === id) setSelectedEnquiry(null);
       fetchData(true);
+    } catch (err) { console.error(err); }
+  };
+
+  const handleSaveProject = async (projectData) => {
+    try {
+      if (projectData._id) {
+        const res = await api.put(`/projects/${projectData._id}`, projectData);
+        setProjects(prev => prev.map(p => p._id === projectData._id ? res.data : p));
+      } else {
+        const res = await api.post('/projects', projectData);
+        setProjects(prev => [...prev, res.data]);
+      }
+      setIsProjectModalOpen(false);
+      setSelectedProject(null);
+    } catch (err) {
+      console.error(err);
+      alert('Error saving project. Check server console.');
+    }
+  };
+
+  const deleteProject = async (id) => {
+    try {
+      if (window.confirm && !window.confirm('Delete this project?')) return;
+    } catch { /* ignore if confirm not supported */ }
+    try {
+      await api.delete(`/projects/${id}`);
+      setProjects(prev => prev.filter(p => p._id !== id));
     } catch (err) { console.error(err); }
   };
 
@@ -127,6 +162,7 @@ const AdminDashboard = () => {
           {[
             { id: 'overview', label: 'Overview', icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg> },
             { id: 'enquiries', label: 'Enquiries', icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>, badge: stats?.new },
+            { id: 'projects', label: 'Projects', icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> },
           ].map(item => (
             <button
               key={item.id}
@@ -161,7 +197,7 @@ const AdminDashboard = () => {
         <header className="dash-topbar">
           <div>
             <h1 className="dash-page-title">
-              {activeView === 'overview' ? 'Dashboard Overview' : 'Enquiries Management'}
+              {activeView === 'overview' ? 'Dashboard Overview' : activeView === 'projects' ? 'Manage Projects' : 'Enquiries Management'}
             </h1>
             <p className="dash-page-sub">
               {new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
@@ -394,6 +430,137 @@ const AdminDashboard = () => {
                 )}
               </div>
             </div>
+          </div>
+        )}
+
+        {/* ── PROJECTS ── */}
+        {activeView === 'projects' && (
+          <div className="dash-projects">
+            <div className="dash-section-header">
+              <h2 className="dash-section-title">Manage Projects</h2>
+              <button 
+                className="btn btn-outline" 
+                onClick={() => { setSelectedProject(null); setProjectImage(null); setIsProjectModalOpen(true); }}
+                style={{ padding: '8px 16px', fontSize: '0.85rem' }}
+              >
+                + Add Project
+              </button>
+            </div>
+            
+            <div className="dash-section">
+              <div className="dash-table-wrap">
+                <table className="dash-table">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Category</th>
+                      <th>Tech Stack</th>
+                      <th>Featured</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {projects.map(p => (
+                      <tr key={p._id}>
+                        <td>
+                          <div style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
+                            {p.imageUrl ? <img src={p.imageUrl} alt={p.title} style={{width: 32, height: 32, borderRadius: 4, objectFit: 'cover'}} /> : <div style={{width: 32, height: 32, borderRadius: 4, background: 'rgba(255,255,255,0.1)'}}/>}
+                            <strong>{p.title}</strong>
+                          </div>
+                        </td>
+                        <td><ServiceBadge type={p.category === 'IoT' ? 'IoT' : 'Web'} /></td>
+                        <td style={{ maxWidth: '200px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {p.techStack?.join(', ')}
+                        </td>
+                        <td>{p.featured ? '⭐ Yes' : 'No'}</td>
+                        <td>
+                          <button className="action-btn view-btn" onClick={() => { setSelectedProject(p); setProjectImage(p.imageUrl || null); setIsProjectModalOpen(true); }} style={{marginRight: '8px'}}>Edit</button>
+                          <button className="action-btn" onClick={() => deleteProject(p._id)} style={{color: '#ff6b6b', border: '1px solid rgba(255,80,80,0.2)', padding:'4px 12px'}}>Delete</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Project Modal */}
+            {isProjectModalOpen && (
+              <div className="modal-overlay">
+                <div className="modal-content glass-card">
+                  <h3>{selectedProject ? 'Edit Project' : 'Add Project'}</h3>
+                  <form key={selectedProject?._id || 'new'} onSubmit={(e) => {
+                    e.preventDefault();
+                    const formData = new FormData(e.target);
+                    const data = {
+                      title: formData.get('title'),
+                      category: formData.get('category'),
+                      description: formData.get('description'),
+                      techStack: formData.get('techStack').split(',').map(s => s.trim()).filter(Boolean),
+                      featured: formData.get('featured') === 'on',
+                      imageUrl: projectImage
+                    };
+                    if (selectedProject) data._id = selectedProject._id;
+                    handleSaveProject(data);
+                  }} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                    
+                    <div>
+                      <label style={{fontSize: '0.8rem', color: 'var(--text-muted)'}}>Project Photo</label>
+                      <input type="file" accept="image/*" className="form-input" style={{width: '100%', padding: '6px'}} 
+                        onChange={(e) => {
+                          const file = e.target.files[0];
+                          if (file) {
+                            const reader = new FileReader();
+                            reader.onload = ev => setProjectImage(ev.target.result);
+                            reader.readAsDataURL(file);
+                          }
+                        }} 
+                      />
+                      {projectImage && (
+                        <div style={{marginTop: '10px', textAlign: 'center', background: 'rgba(0,0,0,0.2)', borderRadius: '8px', padding: '5px'}}>
+                          <img src={projectImage} alt="Preview" style={{maxHeight: '120px', maxWidth: '100%', borderRadius: '4px', objectFit: 'contain'}} />
+                        </div>
+                      )}
+                    </div>
+
+                    <div>
+                      <label style={{fontSize: '0.8rem', color: 'var(--text-muted)'}}>Title</label>
+                      <input type="text" name="title" defaultValue={selectedProject?.title} required className="form-input" style={{width: '100%'}} />
+                    </div>
+
+                    <div>
+                      <label style={{fontSize: '0.8rem', color: 'var(--text-muted)'}}>Category</label>
+                      <select name="category" defaultValue={selectedProject?.category || 'Software'} className="form-input" style={{width: '100%'}}>
+                        <option value="Software">Software</option>
+                        <option value="IoT">IoT</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label style={{fontSize: '0.8rem', color: 'var(--text-muted)'}}>Tech Stack (comma separated)</label>
+                      <input type="text" name="techStack" defaultValue={selectedProject?.techStack?.join(', ')} className="form-input" style={{width: '100%'}} placeholder="e.g. React, Node.js, MongoDB" />
+                    </div>
+
+                    <div>
+                      <label style={{fontSize: '0.8rem', color: 'var(--text-muted)'}}>Description</label>
+                      <textarea name="description" defaultValue={selectedProject?.description} required className="form-input" style={{width: '100%', minHeight: '80px', resize: 'vertical'}} />
+                    </div>
+
+                    <div style={{ marginTop: '8px' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.9rem' }}>
+                        <input type="checkbox" name="featured" defaultChecked={selectedProject?.featured} />
+                        Featured Project (Shows on homepage)
+                      </label>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '16px' }}>
+                      <button type="button" className="btn btn-outline" onClick={() => setIsProjectModalOpen(false)} style={{ padding: '8px 20px' }}>Cancel</button>
+                      <button type="submit" className="btn btn-primary" style={{ padding: '8px 20px', background: 'var(--gradient-main)' }}>Save Project</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </main>

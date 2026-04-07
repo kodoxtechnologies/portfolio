@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import api from '../utils/api';
+import SoftwareAnim from '../components/SoftwareAnim';
 import './Enquiry.css';
 
 const Enquiry = () => {
@@ -38,8 +39,10 @@ const Enquiry = () => {
         <div className="eq-particle eq-p2" />
         <div className="eq-particle eq-p3" />
       </div>
+      
+      <SoftwareAnim top="12%" right="4%" opacity={0.35} />
 
-      <div className="container">
+      <div className="container" style={{ position: 'relative', zIndex: 10 }}>
         <div className="enquiry-wrapper">
 
           {/* Left Info Panel */}
@@ -86,15 +89,11 @@ const Enquiry = () => {
               <div className="contact-info-card glass-card">
                 <div className="contact-row">
                   <span>📧</span>
-                  <span>hello@kodox.com</span>
-                </div>
-                <div className="contact-row">
-                  <span>🌐</span>
-                  <span>www.kodox.tech</span>
+                  <span>kodoxtech@gmail.com</span>
                 </div>
                 <div className="contact-row">
                   <span>📍</span>
-                  <span>Smart Tech Hub, India</span>
+                  <span>MOOZHIKAL</span>
                 </div>
               </div>
             </div>
@@ -138,7 +137,7 @@ const Enquiry = () => {
                         name="name"
                         type="text"
                         className="form-input"
-                        placeholder="e.g. John Doe"
+                        placeholder="Enter your name"
                         value={form.name}
                         onChange={handleChange}
                         required
@@ -153,7 +152,7 @@ const Enquiry = () => {
                         name="phone"
                         type="tel"
                         className="form-input"
-                        placeholder="e.g. +91 9876543210"
+                        placeholder="Enter your number"
                         value={form.phone}
                         onChange={handleChange}
                         required
@@ -206,12 +205,11 @@ const Enquiry = () => {
                   </div>
 
                   <div className="form-group">
-                    <label className="form-label" htmlFor="message">Message (Optional)</label>
+                    <label className="form-label" htmlFor="message">Where did you hear about us? (Optional)</label>
                     <textarea
                       id="message"
                       name="message"
                       className="form-textarea"
-                      placeholder="Tell us about your project idea, requirements, timeline..."
                       value={form.message}
                       onChange={handleChange}
                     />

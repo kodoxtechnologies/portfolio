@@ -3,7 +3,7 @@ const router = express.Router();
 const authMiddleware = require('../middleware/auth');
 
 // In-memory fallback projects (used when MongoDB not available)
-const DEMO_PROJECTS = [
+let DEMO_PROJECTS = [
   {
     _id: '1', title: 'Smart Home Automation System',
     description: 'A comprehensive IoT solution for home automation including lighting, security, and energy management using ESP32 and MQTT protocol.',
@@ -46,6 +46,8 @@ const isMongoConnected = () => {
 let Project;
 try { Project = require('../models/Project'); } catch {}
 
+let hasSeededProjects = false;
+
 // GET /api/projects
 router.get('/', async (req, res) => {
   try {
@@ -54,9 +56,13 @@ router.get('/', async (req, res) => {
       const result = category ? DEMO_PROJECTS.filter(p => p.category === category) : DEMO_PROJECTS;
       return res.json(result);
     }
-    // Seed if empty
-    const count = await Project.countDocuments();
-    if (count === 0) await Project.insertMany(DEMO_PROJECTS.map(({ _id, ...p }) => p));
+    // Seed if empty, but only once per server run
+    if (!hasSeededProjects) {
+      const count = await Project.countDocuments();
+      if (count === 0) await Project.insertMany(DEMO_PROJECTS.map(({ _id, ...p }) => p));
+      hasSeededProjects = true;
+    }
+
     const { category } = req.query;
     const filter = category ? { category } : {};
     const projects = await Project.find(filter).sort({ order: 1, createdAt: -1 });
@@ -69,7 +75,11 @@ router.get('/', async (req, res) => {
 // POST /api/projects (admin only)
 router.post('/', authMiddleware, async (req, res) => {
   try {
-    if (!isMongoConnected()) return res.status(503).json({ message: 'Database not available' });
+    if (!isMongoConnected()) {
+      const newProject = { _id: Date.now().toString(), ...req.body };
+      DEMO_PROJECTS.push(newProject);
+      return res.status(201).json(newProject);
+    }
     const project = await Project.create(req.body);
     res.status(201).json(project);
   } catch (err) { res.status(500).json({ message: 'Server error' }); }
@@ -78,6 +88,12 @@ router.post('/', authMiddleware, async (req, res) => {
 // PUT /api/projects/:id (admin only)
 router.put('/:id', authMiddleware, async (req, res) => {
   try {
+    if (!isMongoConnected()) {
+      const index = DEMO_PROJECTS.findIndex(p => p._id === req.params.id);
+      if (index === -1) return res.status(404).json({ message: 'Not found' });
+      DEMO_PROJECTS[index] = { ...DEMO_PROJECTS[index], ...req.body };
+      return res.json(DEMO_PROJECTS[index]);
+    }
     const project = await Project.findByIdAndUpdate(req.params.id, req.body, { new: true });
     res.json(project);
   } catch (err) { res.status(500).json({ message: 'Server error' }); }
@@ -86,6 +102,10 @@ router.put('/:id', authMiddleware, async (req, res) => {
 // DELETE /api/projects/:id (admin only)
 router.delete('/:id', authMiddleware, async (req, res) => {
   try {
+    if (!isMongoConnected()) {
+      DEMO_PROJECTS = DEMO_PROJECTS.filter(p => p._id !== req.params.id);
+      return res.json({ message: 'Project deleted' });
+    }
     await Project.findByIdAndDelete(req.params.id);
     res.json({ message: 'Project deleted' });
   } catch (err) { res.status(500).json({ message: 'Server error' }); }

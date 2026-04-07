@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Hero3D from '../components/Hero3D';
+import KodoxLogo from '../components/KodoxLogo';
 import './Home.css';
 
 /* ── Intersection observer hook ── */
@@ -43,7 +44,7 @@ const Home = () => {
   const mouseY = useRef(0);
   const [scrollY, setScrollY] = useState(0);
   const [typedText, setTypedText] = useState('');
-  const words = ['Software Houses.', 'IoT Innovations.', 'Smart Solutions.', 'Digital Futures.'];
+  const words = ['Websites & Apps.', 'AI Solutions.', 'IoT Systems.', 'Social Media Growth.', 'Smart Businesses.'];
   const wordIndex = useRef(0);
   const charIndex = useRef(0);
   const deleting = useRef(false);
@@ -122,8 +123,7 @@ const Home = () => {
           </h1>
 
           <p className={`hero-subtitle ${heroInView ? 'animate-in' : ''}`} style={{ animationDelay: '200ms' }}>
-            Where <strong>software</strong> meets <strong>smart innovation</strong>. 
-            Powerful digital solutions & IoT systems that help businesses grow smarter and faster.
+            Struggling to get customers online? We help you <strong>build &amp; grow</strong> your business with smart digital solutions.
           </p>
 
           <div className={`hero-actions ${heroInView ? 'animate-in' : ''}`} style={{ animationDelay: '300ms' }}>
@@ -155,39 +155,24 @@ const Home = () => {
           <div className="section-header">
             <span className="section-label">What We Do</span>
             <h2 className="section-title">Our Core Services</h2>
-            <p className="section-subtitle">From intelligent software solutions to cutting-edge IoT systems — we build technology that makes a difference.</p>
+            <p className="section-subtitle">We help you build &amp; grow your business online — from digital marketing to full-stack technology solutions.</p>
           </div>
 
-          <div className="services-grid">
+          <div className="services-grid services-grid-3">
             <ServiceCard delay={0}
-              icon={<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>}
-              title="Software Development"
-              desc="Custom web & mobile applications, ERP systems, e-commerce platforms, and enterprise solutions built with modern tech stacks."
+              icon={<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M17 2H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14l4 4V4a2 2 0 0 0-2-2z"/><path d="M8 10h8M8 7h5"/></svg>}
+              title="Social Media Marketing"
+              desc="Strategic content creation, community management, and brand storytelling across all major platforms to build your audience and drive real engagement."
             />
-            <ServiceCard delay={100}
-              icon={<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="M15 5l3 3"/><circle cx="5" cy="12" r="2"/><path d="M9 12H5"/></svg>}
-              title="IoT Solutions"
-              desc="Smart home automation, industrial monitoring, precision agriculture, and custom embedded systems using ESP32, Arduino & Raspberry Pi."
-            />
-            <ServiceCard delay={200}
-              icon={<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>}
-              title="Real-time Monitoring"
-              desc="Live dashboards, predictive analytics, and data visualization systems for industrial and business intelligence applications."
+            <ServiceCard delay={150}
+              icon={<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>}
+              title="Ads &amp; Campaign Optimization"
+              desc="Data-driven ad campaigns on Google, Meta, and more — targeting the right audience at the right time to maximize ROI and grow your business."
             />
             <ServiceCard delay={300}
-              icon={<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>}
-              title="Cybersecurity"
-              desc="Secure architecture design, vulnerability assessment, and robust authentication systems to protect your digital assets."
-            />
-            <ServiceCard delay={400}
-              icon={<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>}
-              title="API & Integrations"
-              desc="RESTful APIs, third-party integrations, payment gateways, and microservices architecture for scalable digital ecosystems."
-            />
-            <ServiceCard delay={500}
-              icon={<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>}
-              title="Cloud & DevOps"
-              desc="AWS, GCP, Docker, CI/CD pipelines, and infrastructure automation to keep your applications fast, scalable, and reliable."
+              icon={<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 10l2 2 4-4"/></svg>}
+              title="Websites, Apps, AI &amp; IoT"
+              desc="Custom websites, mobile apps, AI-powered tools, and IoT systems — full-stack digital solutions to transform your business from the ground up."
             />
           </div>
         </div>
@@ -203,23 +188,25 @@ const Home = () => {
                 <div className="about-orb about-orb-2" />
                 <div className="about-orb about-orb-3" />
                 <div className="about-center-card glass-card">
-                  <div className="about-logo-big">K</div>
+                  <div className="about-logo-big">
+                    <KodoxLogo size={52} />
+                  </div>
                   <span>KODOX TECHNOLOGIES</span>
-                  <p>Have an idea? We make it real.</p>
+                  <p>Started with a small dream.</p>
                 </div>
               </div>
             </div>
             <div className="about-content">
               <span className="section-label">About Us</span>
-              <h2 className="about-title">Building the Future of <span className="gradient-text">Smart Technology</span></h2>
+              <h2 className="about-title">Behind the <span className="gradient-text">Brand</span></h2>
               <p className="about-text">
-                Kodox Technologies is a next-generation tech company specializing in powerful digital solutions and IoT systems. We help businesses grow smarter and faster by bridging the gap between physical and digital worlds.
+                Every brand starts with a vision. Kodox Technologies started with a small dream — built by <strong>6 minds</strong>, now creating smart solutions that help businesses grow online and thrive in the digital world.
               </p>
               <p className="about-text">
-                From intelligent software platforms to connected hardware ecosystems, our team of engineers and designers deliver innovations that work — reliably, beautifully, and at scale.
+                From social media marketing to websites, apps, AI tools, and IoT systems — we deliver complete digital solutions that work reliably, beautifully, and at scale.
               </p>
               <div className="about-tags">
-                {['Software Dev', 'IoT Systems', 'Cloud Solutions', 'AI Integration', 'Real-time Analytics'].map(tag => (
+                {['Social Media Marketing', 'Ads & Campaigns', 'Web Development', 'Mobile Apps', 'AI Solutions', 'IoT Systems'].map(tag => (
                   <span key={tag} className="tech-tag">{tag}</span>
                 ))}
               </div>
@@ -235,9 +222,9 @@ const Home = () => {
       <section className="section stats-section" ref={statsRef}>
         <div className="container">
           <div className={`stats-grid ${statsInView ? 'animate-in' : ''}`}>
+            <StatItem num="6" label="Team Members" />
             <StatItem num="20+" label="Projects Delivered" />
             <StatItem num="15+" label="Happy Clients" />
-            <StatItem num="2" label="Service Domains" />
             <StatItem num="100%" label="Satisfaction Rate" />
           </div>
         </div>
@@ -290,27 +277,27 @@ const Home = () => {
             <div className="footer-links-group">
               <h4 className="footer-heading">Services</h4>
               <ul className="footer-links">
-                <li><a href="#">Software Development</a></li>
-                <li><a href="#">IoT Solutions</a></li>
-                <li><a href="#">Cloud & DevOps</a></li>
-                <li><a href="#">Cybersecurity</a></li>
+                <li><a href="#">Social Media Marketing</a></li>
+                <li><a href="#">Ads & Campaign Optimization</a></li>
+                <li><a href="#">Websites, Apps, AI & IoT</a></li>
               </ul>
             </div>
             <div className="footer-links-group">
               <h4 className="footer-heading">Contact</h4>
               <ul className="footer-links">
-                <li>📍 Smart Tech Hub</li>
-                <li>📧 hello@kodox.com</li>
-                <li>🌐 kodox.tech</li>
+                <li>📱 <a href="tel:+91 8848421752">8848421752</a></li>
+                <li>📧 <a href="mailto:kodoxtech@gmail.com">kodoxtech@gmail.com</a></li>
+                <li>📸 <a href="https://www.instagram.com/kodoxtech?igsh=MWk0dmo0bzNwMGxp" target="_blank" rel="noreferrer">@kodoxtech</a></li>
               </ul>
             </div>
           </div>
           <div className="glow-divider" style={{ margin: '32px 0 24px' }} />
           <div className="footer-bottom">
             <span className="footer-copy">© 2025 Kodox Technologies. All rights reserved.</span>
-            <span className="footer-copy" style={{ color: 'var(--cyan)', fontSize: '0.8rem' }}>
-              #Kodox #TechStartup #IoT #SoftwareDev
-            </span>
+            <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+              <a href="https://www.instagram.com/kodoxtech?igsh=MWk0dmo0bzNwMGxp" target="_blank" rel="noreferrer" style={{ color: 'var(--cyan)', fontSize: '0.85rem', textDecoration: 'none' }}>@kodoxtech</a>
+              <span className="footer-copy" style={{ color: 'var(--cyan)', fontSize: '0.8rem' }}>#KodoxTech</span>
+            </div>
           </div>
         </div>
       </footer>

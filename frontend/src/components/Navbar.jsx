@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import KodoxLogo from './KodoxLogo';
 import './Navbar.css';
 
 const Navbar = () => {
@@ -28,8 +29,8 @@ const Navbar = () => {
       <div className="nav-container">
         {/* Logo */}
         <Link to="/" className="nav-logo">
-          <div className="logo-icon">
-            <span>K</span>
+          <div className="logo-icon kx-logo-wrap">
+            <KodoxLogo size={36} />
           </div>
           <span className="logo-text">KODOX</span>
           <span className="logo-sub">TECHNOLOGIES</span>

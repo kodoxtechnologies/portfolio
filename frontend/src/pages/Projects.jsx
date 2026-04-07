@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import api from '../utils/api';
+import SoftwareAnim from '../components/SoftwareAnim';
 import './Projects.css';
 
 const useInView = (threshold = 0.1) => {
@@ -37,12 +38,17 @@ const ProjectCard = ({ project, index }) => {
       style={{ animationDelay: `${(index % 3) * 100}ms` }}
     >
       {/* Card Header */}
-      <div className={`project-card-header ${isIoT ? 'iot' : 'software'}`}>
-        <div className="project-header-bg" />
-        <div className="project-header-icon">
-          <CategoryIcon category={project.category} />
-        </div>
-        {project.featured && <span className="featured-badge">⭐ Featured</span>}
+      <div 
+        className={`project-card-header ${isIoT ? 'iot' : 'software'}`} 
+        style={project.imageUrl ? { backgroundImage: `url(${project.imageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}}
+      >
+        {!project.imageUrl && <div className="project-header-bg" />}
+        {!project.imageUrl && (
+          <div className="project-header-icon">
+            <CategoryIcon category={project.category} />
+          </div>
+        )}
+        {project.featured && <span className="featured-badge" style={project.imageUrl ? { backdropFilter: 'blur(4px)', background: 'rgba(0,0,0,0.5)' } : {}}>⭐ Featured</span>}
       </div>
 
       {/* Card Body */}
@@ -87,11 +93,13 @@ const Projects = () => {
     <div className="projects-page" style={{ paddingTop: 'var(--nav-height)' }}>
 
       {/* Hero Banner */}
-      <section className="projects-hero">
+      <section className="projects-hero" style={{ position: 'relative', overflow: 'hidden' }}>
         <div className="projects-hero-bg">
           {[...Array(6)].map((_, i) => <div key={i} className={`hero-particle p${i+1}`} />)}
         </div>
-        <div className="container">
+        <SoftwareAnim top="15%" right="10%" opacity={0.4} />
+
+        <div className="container" style={{ position: 'relative', zIndex: 2 }}>
           <div className="projects-hero-content">
             <span className="section-label">Our Work</span>
             <h1 className="projects-hero-title">Projects & <span className="gradient-text">Innovations</span></h1>
